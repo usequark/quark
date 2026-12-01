@@ -18,9 +18,22 @@ floors and a manifest bump), retiring the first two accepts; the withdrawn `deep
 is gone from the audit output too. See [The 2026-11-19 bumps](#the-2026-11-19-bumps---4-advisories-fixed-in-tree).
 On the same date the maintainer accepted the pre-existing unpatchable `picomatch` HIGH
 (GHSA-fc5q-39xc-vjpf), raising the standing count to **4** with a review date of **2027-02-19**;
-see [Picomatch](#picomatch-407---accepted-high-unpatchable-review-by-2027-02-19). The constraint
+that acceptance was retired on 2026-12-02 (see the paragraph below), so the count is back to
+**3** - see [picomatch](#picomatch---retired-from-the-allowlist-upstream-advisory-withdrawn). The constraint
 reasons for `zod` and `decode-uri-component` are unchanged and recorded under
 [Not fixed](#not-fixed---documented-accepts).
+
+Re-checked **2026-12-02**: CI on `main` went red on the audit gate at the 2026-12-01 release
+merge (run 46763383048, head `ab07338`) although the same tree had been green on 2026-11-18
+(runs 44299371946 and 44299449788) - the registry published six new advisories against a tree
+that had not changed, so this was advisory-data drift rather than a code regression. All six were
+fixed in-tree the same day with override floors, listed under
+[The 2026-12-02 bumps](#the-2026-12-02-bumps---6-advisories-fixed-in-tree), taking the standing
+accepted count back to **3**: the two `decode-uri-component` entries and `zod`, each with its
+evidence under [Not fixed](#not-fixed---documented-accepts). The `picomatch` HIGH accepted on
+2026-11-19 was retired in the same pass: GitHub **withdrew** `GHSA-fc5q-39xc-vjpf` on 2026-11-18,
+so `pnpm audit` stopped reporting it without any release landing (`picomatch@4.0.7` is still the
+newest) - see [picomatch](#picomatch---retired-from-the-allowlist-upstream-advisory-withdrawn).
 
 Re-checked **2026-10-12** against the GitHub advisory database and the npm registry: the three
 open Dependabot alerts are the same three, `pnpm audit` still reports exactly three advisories
@@ -53,6 +66,41 @@ source of truth.
 | `shell-quote` 1.10.0 | 1 | critical | lockfile refresh | dev only |
 | `source-map-js` 1.2.1 | 1 | high | lockfile refresh | build only |
 | `uuid` 7.0.3 | 1 | moderate | `overrides`, justified below | build only |
+
+### The 2026-12-02 bumps - 6 advisories, fixed in-tree
+
+CI on `main` went red on the audit gate at the 2026-12-01 release merge (run 46763383048, head
+`ab07338`) while the identical tree had been green on 2026-11-18 (runs 44299371946 and
+44299449788). Nothing in the tree changed between those runs, so this was advisory-data drift, not a
+regression: six advisories published against code that was already installed. None of the six is a
+direct dependency of any workspace package, so no manifest bump moves them and all six are cleared
+by override floors in `pnpm-workspace.yaml`:
+
+| Package | From -> to | Advisory (severity) | How | Exposure |
+|---|---|---|---|---|
+| `effect` | 3.20.0 -> 3.22.5 | GHSA-7589-6fvf-x4pw (high) - ReDoS in `Schema.TemplateLiteral` compiled regex | floor `effect@<3.22.1: ">=3.22.1 <4"` | prisma config loader; `prisma` CLI and `@prisma/client` install, not app runtime |
+| `cross-spawn` | 7.0.6 -> 7.1.2 | GHSA-ghv9-86vm-4v8m (critical) - command injection when spawning `.bat`/`.cmd` on Windows | floor `cross-spawn@<7.1.0: ">=7.1.0 <8"` | dev/build tooling only (`dotenv-cli`, `@expo/spawn-async`, `foreground-child`, `@react-native/debugger-shell`) |
+| `ws` (7.x line) | 7.5.13 -> 7.5.14 | GHSA-37g9-w4hg-h9qr (high) - memory exhaustion via unbounded automatic pong responses | floor `ws@>=7.0.0 <7.5.14: ">=7.5.14 <8"` | dev-server websockets (metro, `@react-native/dev-middleware`, `react-devtools-core`) |
+| `ws` (8.x line) | 8.22.0 -> 8.23.1 | GHSA-37g9-w4hg-h9qr (high), second line of the same advisory | floor `ws@>=8.0.0 <8.23.0: ">=8.23.0 <9"` | Expo CLI (`ws ^8.12.1`) and `@expo/ws-tunnel` (peer `^8.0.0`) |
+| `node-forge` | 1.4.3 -> 1.4.4 | GHSA-w73w-hhm4-q25p (low) - RSA multi-prime keys read as two-prime | floor raised to `node-forge@<=1.4.3: ">=1.4.4"` | Expo code signing, build-time |
+| `terser` | 5.51.2 -> 5.51.4 | GHSA-6jpm-p5cq-9q44 (moderate) - input sourcemap `sourcesContent` leaks source | floor `terser@<5.51.3: ">=5.51.3 <6"` | bundler minification of repo-authored code |
+
+Five of the six floors resolve inside the dependents' own declared ranges, so nothing is forced
+past a range its author chose: `cross-spawn ^7.0.6` (four dependents), `ws ^7.5.10` / `^7` (metro,
+`@react-native/dev-middleware`, react-native, react-devtools-core), `ws ^8.12.1` / `^8.0.0`
+(`@expo/cli`, `@expo/ws-tunnel`), `terser ^5.15.0` (`metro-minify-terser`) and `node-forge ^1.3.3`
+(`@expo/cli`, `@expo/code-signing-certificates`). Each value is upper-bounded so the resolution
+stays on the line the dependents declare rather than drifting to a newer major.
+
+The exception is `effect`, which is the one floor that outranges its dependent:
+`@prisma/config@7.10.0` pins **`effect: 3.20.0` exactly**, so no declared range can ever admit
+3.22.1 and the override is the only lever. It stays on the same 3.x major Prisma itself runs on
+(the `<4` bound), the floor only moves the config-loader copy, and `prisma`/`@prisma/client` are
+install/dev-time dependencies of the scaffolded app rather than code that runs in production.
+
+Two lines are needed for `ws` because the advisory carries two patched floors (7.5.14 and
+8.23.0); a single `>=8.23.0` floor would have dragged metro's `ws@^7.5.10` copies onto the 8.x
+line.
 
 ### The 2026-11-19 bumps - 4 advisories, fixed in-tree
 
@@ -122,6 +170,22 @@ was an upstream change to the advisory's data, not a release we waited for. The 
 and the accept section were removed on 2026-11-09 when the script printed its retirement
 notice. If `pnpm audit` ever starts reporting GHSA-vfj7 again, the old analysis (build-time
 only, needs a pathological repo-authored glob) still applies and the entry comes back.
+
+### picomatch - retired from the allowlist (upstream advisory withdrawn)
+
+`picomatch` GHSA-fc5q-39xc-vjpf (ReDoS through single-branch repeated extglobs, HIGH, published
+2026-10-19) is no longer reported by `pnpm audit`. **No fix was published** - `picomatch@4.0.7` is
+still the newest release and still what `tinyglobby -> fdir` and the Expo CLI tooling resolve to -
+so, like `braces`, this was an upstream change to the advisory's data: GitHub **withdrew** the
+advisory on **2026-11-18** (`withdrawn_at` on the GHSA record).
+
+It was accepted as unpatchable on 2026-11-19 with a REVIEW BY 2027-02-19 date; the retirement
+notice the script printed on **2026-12-02** named it, and the allowlist entry, the review date and
+the accept section were all removed in that pass - the withdrawal landed one day after the
+acceptance, and the review date had simply not come round yet. The old analysis still holds if the
+advisory ever returns: build/tooling-time only (file-glob matching in Expo CLI), needing a
+pathological glob pattern, with no version to bump to (`first_patched_version` is `null`,
+vulnerable range `<= 4.0.7`).
 
 ### Next.js - 6 advisories, fixed by upgrade
 
@@ -251,19 +315,19 @@ that leaves a declared range, so it was checked rather than assumed:
 
 ## Not fixed - documented accepts
 
-**Four remain as of 2026-11-19.** Three have no fix we can take without breaking something and sit
-in `apps/mobile`'s Expo dependency graph; the fourth (`picomatch`) is unpatchable, with no patched
-release to bump to (the workspace's own dependencies are all
-patched - see [The 2026-11-19 bumps](#the-2026-11-19-bumps---4-advisories-fixed-in-tree) and
+**Three remain as of 2026-12-02.** All three have no fix we can take without breaking something and
+all three sit in `apps/mobile`'s Expo dependency graph (the workspace's own dependencies are all
+patched - see [The 2026-12-02 bumps](#the-2026-12-02-bumps---6-advisories-fixed-in-tree),
+[The 2026-11-19 bumps](#the-2026-11-19-bumps---4-advisories-fixed-in-tree) and
 [The 2026-11-09 wave](#the-2026-11-09-wave---36-advisories-fixed-in-tree)).
 
 `glob`, `minimatch` and `deepmerge` were retired on 2026-11-19: the first two are now fixed by
-override floors and the third's advisory was withdrawn. The Expo side of `zod` is build/runtime
+override floors and the third's advisory was withdrawn. `picomatch` was accepted as unpatchable on
+2026-11-19 and retired again on 2026-12-02, when GitHub withdrew the advisory; it is documented
+under [Fixed](#fixed) now. The Expo side of `zod` is build/runtime
 toolchain only. `decode-uri-component` is the exception: it is **reachable at app runtime**, as
 corrected on 2026-10-12 after review. The original triage's blanket claim that none of them is
-shipped application code was wrong for that one, so exposure is now stated per entry. Picomatch is
-build/tooling-time only and is accepted separately under
-[Picomatch](#picomatch-407---accepted-high-unpatchable-review-by-2027-02-19).
+shipped application code was wrong for that one, so exposure is now stated per entry.
 
 The pre-2026-11-09 accepts for `node-forge` and `braces` are gone: both were retired by the
 script's notice and are documented under [Fixed](#fixed) above.
@@ -361,27 +425,6 @@ same ESM-only release, so every argument against taking `0.5.0` applies to `0.5.
 - **Recommendation:** accept until Expo declares zod 4 on a stable release; re-check then and
   the override becomes the obvious move.
 
-## Picomatch 4.0.7 - accepted high, unpatchable (review by 2027-02-19)
-
-`pnpm audit` reports `GHSA-fc5q-39xc-vjpf` (ReDoS through single-branch repeated extglobs, HIGH,
-published 2026-10-19). It was pre-existing and is **not** one of the 16 Dependabot alerts in
-scope, so it was originally left both unfixed and un-allowlisted pending a maintainer decision.
-On **2026-11-19** the maintainer accepted it; it is now the fourth entry in `acceptedAdvisories`.
-
-- **Patched versions: `<0.0.0`.** `firstPatchedVersion` is `null`; the vulnerable range is
-  `<= 4.0.7` and 4.0.7 is the newest release. There is no version to override to. Unlike the
-  other three accepts, the blocker is not a breaking fix - it is that no fix exists at all.
-- **Path:** `picomatch@4.0.7` is reached through `tinyglobby -> fdir@6.5.0(picomatch@4.0.7)` and
-  Expo CLI tooling; `picomatch@2.3.2` (used by `anymatch`/`chokidar`-style tooling) is outside
-  the vulnerable range.
-- **Exposure:** build/tooling-time only - the ReDoS is in file-glob matching by Expo CLI, not in
-  shipped app code, and reaching it requires a pathological glob pattern.
-- **Constraint / rationale:** no patched release exists, so there is nothing to bump to. Accepting
-  a HIGH advisory is a policy decision, made by the maintainer on 2026-11-19.
-- **REVIEW BY 2027-02-19:** re-check `GHSA-fc5q-39xc-vjpf` for a published fix. If one lands,
-  remove the acceptance from `scripts/check-audit.mjs` and bump `picomatch` to the patched version
-  instead; do not silence it with `auditConfig.ignoreCves` or `audit.level`.
-
 ## Re-checked 2026-10-12 - no fix became reachable
 
 Checked against the GitHub advisory database (`gh api repos/usequark/quark/dependabot/alerts`)
@@ -415,27 +458,28 @@ recorded as it is rather than as the old blanket claim described it.
 
 ## Re-checking after an upgrade
 
-Run `pnpm audit:check`. If any of the four accepted advisories disappears, it moved upstream and
+Run `pnpm audit:check`. If any of the three accepted advisories disappears, it moved upstream and
 this document should be updated - the check prints a notice naming the entry to retire (that is
-how `node-forge` GHSA-86w9 and `braces` GHSA-vfj7 were removed on 2026-11-09, and `glob`,
-`minimatch` and `deepmerge` on 2026-11-19). Note that
+how `node-forge` GHSA-86w9 and `braces` GHSA-vfj7 were removed on 2026-11-09, `glob`, `minimatch`
+and `deepmerge` on 2026-11-19, and `picomatch` GHSA-fc5q-39xc-vjpf on 2026-12-02). Note that
 `pnpm audit` reads the lockfile, so a stale `.pnpm` directory can make a resolved tree look
 unfixed - `rm -rf node_modules && pnpm install` if a count looks stale.
 
 A lockfile refresh on its own will not retire the remaining accepts: the `zod` fix is blocked by
 Expo's declared 3.x range, `decode-uri-component`'s fix is an ESM-only release a CommonJS
-caller cannot use, and `picomatch` has no patched release at all. The signal to watch for is an
+caller cannot use. The signal to watch for is an
 upstream release or an Expo range change, not a lockfile resolution. The history of the last such
 pass is under [Re-checked 2026-10-12](#re-checked-2026-10-12---no-fix-became-reachable).
 
 ## Enforced in CI
 
 `pnpm audit:check` runs `scripts/check-audit.mjs`, which CI invokes on every push and pull
-request. The accepted advisory IDs (four as of 2026-11-19) are an allowlist in that script.
-It turns red when a new, unaccepted advisory appears. The pre-existing HIGH advisory
-`GHSA-fc5q-39xc-vjpf` (picomatch, no patched release) was accepted by maintainer decision on
-2026-11-19 with a REVIEW BY 2027-02-19 date, documented under
-[Picomatch](#picomatch-407---accepted-high-unpatchable-review-by-2027-02-19).
+request. The accepted advisory IDs (three as of 2026-12-02) are an allowlist in that script.
+It turns red when a new, unaccepted advisory appears, and it prints a retirement notice - passing,
+but naming the entry - when an accepted advisory stops being reported, which is the signal to
+delete the entry here. That is how the pre-existing HIGH `GHSA-fc5q-39xc-vjpf` (picomatch) was
+retired on 2026-12-02 after GitHub withdrew it, documented under
+[picomatch](#picomatch---retired-from-the-allowlist-upstream-advisory-withdrawn).
 
 A bare `pnpm audit` step could not do this: it exits non-zero for *any* advisory, so it would
 fail forever on the accepted set and get ignored. The allowlist is keyed on the GitHub advisory
