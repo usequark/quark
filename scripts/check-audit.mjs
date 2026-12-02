@@ -9,7 +9,7 @@ const execFileAsync = promisify(execFile);
  * deliberately accepts - which is how a security gate turns into noise people
  * learn to skip.
  *
- * The accepted set (four IDs as of 2026-11-19, documented per entry in
+ * The accepted set (three IDs as of 2026-12-02, documented per entry in
  * docs/dependency-audit.md) sits inside `apps/mobile`'s Expo dependency graph;
  * each one is unfixable - either no patched release exists, or taking the fix
  * would break something else first:
@@ -23,26 +23,26 @@ const execFileAsync = promisify(execFile);
  *   ^4.6.6); the remaining copy is 3.25.76 deep in Expo's runtime graph and
  *   the fix exists only on the 4.x line, so taking it means forcing a major
  *   into framework internals whose validation APIs Expo calls at runtime.
- * - `picomatch` (GHSA-fc5q): unpatchable HIGH (ReDoS via single-branch repeated
- *   extglobs). `firstPatchedVersion` is null, vulnerable range `<=4.0.7`, and
- *   4.0.7 is the newest release, so there is no version to override to. Reached
- *   via `tinyglobby -> fdir -> picomatch@4.0.7` in Expo CLI tooling. Accepted
- *   2026-11-19 by maintainer decision, REVIEW BY 2027-02-19: re-check the GHSA
- *   for a published fix; if patched, remove the accept and bump instead.
  *
  * Everything else is fixed in the tree rather than accepted: next 16.4.5,
  * nodemailer ^10.1.4, zod ^4.6.6 (our copies), plus override floors for
- * node-forge, undici, fast-uri, launch-editor, qs, glob and minimatch - each
- * commented with its reasoning in pnpm-workspace.yaml.
+ * node-forge, undici, fast-uri, launch-editor, qs, glob, minimatch, effect,
+ * cross-spawn, ws (two lines) and terser - each commented with its reasoning
+ * in pnpm-workspace.yaml.
  *
  * The glob (GHSA-3g3m), minimatch (GHSA-g3hv) and deepmerge (GHSA-gcqx) entries
  * were retired on 2026-11-19. The first two are now fixed by override floors
  * (`glob >=14.0.2`, `minimatch >=11.0.1`; both majors keep the same dual
  * CJS/ESM entry points and API), and the deepmerge advisory was withdrawn
- * upstream, so pnpm audit no longer reports it. A separate pre-existing HIGH
- * advisory, GHSA-fc5q-39xc-vjpf (picomatch), has no patched release (`<0.0.0`,
- * 4.0.7 is newest); the maintainer accepted it on 2026-11-19 and it is
- * allowlisted here with a REVIEW BY 2027-02-19 note.
+ * upstream, so pnpm audit no longer reports it.
+ *
+ * The picomatch entry (GHSA-fc5q-39xc-vjpf) was retired on 2026-12-02: GitHub
+ * withdrew the advisory on 2026-11-18, so pnpm audit stopped reporting it
+ * without any release landing (`picomatch@4.0.7` is still the newest). The
+ * script's own retirement notice named it; the entry and its docs section were
+ * removed in the same change that fixed the six advisories of the 2026-12-02
+ * wave (`effect`, `cross-spawn`, `ws` x2, `node-forge`, `terser`) with override
+ * floors.
  *
  * Two earlier allowlist entries were retired on 2026-11-09: `node-forge`
  * GHSA-86w9 (node-forge 1.4.3, forced by override, fixed it along with eleven
@@ -76,12 +76,6 @@ const acceptedAdvisories = {
 		severity: "high",
 		reason:
 			"Accepted 2026-11-09: the workspace's own zod is fixed (4.6.7, floor ^4.6.6). The remaining copy is zod@3.25.76 deep in Expo's runtime graph - expo, expo-router and the expo-* packages all declare ^3. The fix exists only on the 4.x line, so clearing this would force a major into framework internals whose validation APIs Expo calls at runtime. Re-check when Expo declares zod 4.",
-	},
-	"GHSA-fc5q-39xc-vjpf": {
-		module: "picomatch",
-		severity: "high",
-		reason:
-			"Accepted 2026-11-19 by maintainer decision: HIGH ReDoS (single-branch repeated extglobs). Unpatchable - firstPatchedVersion is null, vulnerable range <=4.0.7, 4.0.7 is newest (patched: <0.0.0), so there is no version to override to. Reached via tinyglobby -> fdir -> picomatch@4.0.7 in Expo CLI tooling; picomatch@2.3.2 is outside the range. REVIEW BY 2027-02-19: re-check GHSA-fc5q-39xc-vjpf for a published fix; if patched, remove this acceptance and bump picomatch instead. Evidence in docs/dependency-audit.md.",
 	},
 	"GHSA-vcc3-ghjq-m6fr": {
 		module: "decode-uri-component",
