@@ -78,12 +78,12 @@ by override floors in `pnpm-workspace.yaml`:
 
 | Package | From -> to | Advisory (severity) | How | Exposure |
 |---|---|---|---|---|
-| `effect` | 3.20.0 -> 3.22.5 | GHSA-7589-6fvf-x4pw (high) - ReDoS in `Schema.TemplateLiteral` compiled regex | floor `effect@<3.22.1: ">=3.22.1 <4"` | prisma config loader; `prisma` CLI and `@prisma/client` install, not app runtime |
-| `cross-spawn` | 7.0.6 -> 7.1.2 | GHSA-ghv9-86vm-4v8m (critical) - command injection when spawning `.bat`/`.cmd` on Windows | floor `cross-spawn@<7.1.0: ">=7.1.0 <8"` | dev/build tooling only (`dotenv-cli`, `@expo/spawn-async`, `foreground-child`, `@react-native/debugger-shell`) |
+| `effect` | 3.20.0 -> 3.22.5 | GHSA-7589-6fvf-x4pw (high) - ReDoS in `Schema.TemplateLiteral` compiled regex | floor `effect@>=3.0.0 <3.22.1: ">=3.22.1 <4"` | prisma config loader; `prisma` CLI and `@prisma/client` install, not app runtime |
+| `cross-spawn` | 7.0.6 -> 7.1.2 | GHSA-ghv9-86vm-4v8m (critical) - command injection when spawning `.bat`/`.cmd` on Windows | floor `cross-spawn@>=7.0.0 <7.1.0: ">=7.1.0 <8"` | dev/build tooling only (`dotenv-cli`, `@expo/spawn-async`, `foreground-child`, `@react-native/debugger-shell`) |
 | `ws` (7.x line) | 7.5.13 -> 7.5.14 | GHSA-37g9-w4hg-h9qr (high) - memory exhaustion via unbounded automatic pong responses | floor `ws@>=7.0.0 <7.5.14: ">=7.5.14 <8"` | dev-server websockets (metro, `@react-native/dev-middleware`, `react-devtools-core`) |
 | `ws` (8.x line) | 8.22.0 -> 8.23.1 | GHSA-37g9-w4hg-h9qr (high), second line of the same advisory | floor `ws@>=8.0.0 <8.23.0: ">=8.23.0 <9"` | Expo CLI (`ws ^8.12.1`) and `@expo/ws-tunnel` (peer `^8.0.0`) |
-| `node-forge` | 1.4.3 -> 1.4.4 | GHSA-w73w-hhm4-q25p (low) - RSA multi-prime keys read as two-prime | floor raised to `node-forge@<=1.4.3: ">=1.4.4"` | Expo code signing, build-time |
-| `terser` | 5.51.2 -> 5.51.4 | GHSA-6jpm-p5cq-9q44 (moderate) - input sourcemap `sourcesContent` leaks source | floor `terser@<5.51.3: ">=5.51.3 <6"` | bundler minification of repo-authored code |
+| `node-forge` | 1.4.3 -> 1.4.4 | GHSA-w73w-hhm4-q25p (low) - RSA multi-prime keys read as two-prime | floor raised to `node-forge@<=1.4.3: ">=1.4.4 <2"` | Expo code signing, build-time |
+| `terser` | 5.51.2 -> 5.51.4 | GHSA-6jpm-p5cq-9q44 (moderate) - input sourcemap `sourcesContent` leaks source | floor `terser@>=5.0.0 <5.51.3: ">=5.51.3 <6"` | bundler minification of repo-authored code |
 
 Five of the six floors resolve inside the dependents' own declared ranges, so nothing is forced
 past a range its author chose: `cross-spawn ^7.0.6` (four dependents), `ws ^7.5.10` / `^7` (metro,
@@ -153,10 +153,10 @@ candidates for the allowlist. `apps/web` and `packages/ui` both move to `16.4.1`
 The old accept entry for `node-forge` GHSA-86w9 is gone: an upstream fix landed. The override
 
 ```yaml
-node-forge@<=1.4.0: ">=1.4.1"
+node-forge@<=1.4.3: ">=1.4.4 <2"
 ```
 
-resolves 1.4.3 (inside `@expo/cli`'s declared `^1.3.3`, so nothing outside a declared range is
+resolves 1.4.4 (inside `@expo/cli`'s declared `^1.3.3`, so nothing outside a declared range is
 forced) and clears eleven advisories outright - GHSA-4642, 6wvx, 525v, 7wch, h6cr, 4487, 5cwg,
 jc66, 8hrf, hqq3, 5x38 - plus GHSA-86w9 itself, which the registry now marks fixed in 1.4.x.
 The build-time exposure analysis below still holds (iOS code signing only, never bundled); it is
@@ -181,7 +181,7 @@ advisory on **2026-11-18** (`withdrawn_at` on the GHSA record).
 
 It was accepted as unpatchable on 2026-11-19 with a REVIEW BY 2027-02-19 date; the retirement
 notice the script printed on **2026-12-02** named it, and the allowlist entry, the review date and
-the accept section were all removed in that pass - the withdrawal landed one day after the
+the accept section were all removed in that pass - the withdrawal landed one day before the
 acceptance, and the review date had simply not come round yet. The old analysis still holds if the
 advisory ever returns: build/tooling-time only (file-glob matching in Expo CLI), needing a
 pathological glob pattern, with no version to bump to (`first_patched_version` is `null`,
