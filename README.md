@@ -32,6 +32,18 @@ Quark is a **Core-Only Registry** framework that provides:
 - **Zero-config scaffolding** via `@usequark/quark-create-app`
 - **Monorepo structure** with Turborepo, Next.js 16, Prisma 7, and BullMQ
 
+## Architecture
+
+**Container view** — one diagram of the runtime, with the user and external dependencies:
+
+![Container view: a Quark application — web, worker, Redis, PostgreSQL, S3-compatible storage and email provider](.github/assets/architecture.svg)
+
+**Containers:** Web App (Next.js 16) · Worker (Node.js + BullMQ) · Redis · PostgreSQL · S3-compatible storage — plus the user actor and the external e-mail provider.
+
+**Notation:** C4 — solid arrows are synchronous calls, dashed arrows are asynchronous queue flows; grey boxes are external systems.
+
+Published packages come from npm; everything else is scaffolded source you own. Full rationale: [Architecture docs](./docs/ARCHITECTURE.md).
+
 ---
 
 ## Quick Start
@@ -262,6 +274,7 @@ pnpm changeset --empty
 - **[Usage Guide](./docs/QUARK_USAGE.md)** - Full development and CLI workflow
 - **[Maintainability Guide](./docs/MAINTAINABILITY.md)** - Code style and best practices
 - **[Design Notes](./docs/DESIGN_NOTES.md)** - Accepted architectural direction and design decisions
+- **[Ecosystem report](./docs/ECOSYSTEM.md)** - Design review, competitive landscape, and where Quark fits
 
 ## Contributing
 
