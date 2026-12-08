@@ -55,10 +55,12 @@ overrides:
   # @expo/config-plugins while generating native projects.
   uuid@<11.1.1: ">=11.1.1"
   fast-xml-builder@<1.1.7: ">=1.1.7"
-  # GHSA-474x-hrwr-fgx4 needs >=5.12.0. Reached through @aws-sdk/core ->
-  # @aws-sdk/xml-builder, which pins a version range we do not control, so the
-  # floor has to come from here rather than from a direct dependency bump.
-  fast-xml-parser@<5.12.0: ">=5.12.0"
+  # Reached through @aws-sdk/core -> @aws-sdk/xml-builder, which pins a version
+  # range we do not control, so the floor has to come from here rather than from
+  # a direct dependency bump. Floor tracks the newest advisory: GHSA-7cfw-w2rf-f3jc
+  # (quadratic-time ReDoS in XMLValidator) needs >=5.12.1, superseding
+  # GHSA-474x-hrwr-fgx4's >=5.12.0 floor. Same major.
+  fast-xml-parser@<5.12.1: ">=5.12.1"
   lodash@>=4.0.0 <=4.17.22: ">=4.17.23"
   hono@<4.12.25: ">=4.12.25"
   # fast-uri arrives transitively (fastify stack), so `pnpm update` cannot
@@ -73,10 +75,12 @@ overrides:
   # declares `glob: ^13.0.0`, so no direct dependency bump can move it. 14.0.2
   # keeps the same dual CJS/ESM entry points and glob() API as 13.x.
   glob@>=9.0.0 <=14.0.1: ">=14.0.2"
-  # GHSA-g3hv-75wg-m249 needs minimatch >=11.0.1. Reached transitively via
-  # glob@13 and directly by @expo/fingerprint (`^10.2.2`), so the floor covers
-  # both edges. 11.0.1 keeps the same dual CJS/ESM entry points and API as 10.x.
-  minimatch@>=7.0.0 <11.0.1: ">=11.0.1"
+  # Reached transitively via glob@13 and directly by @expo/fingerprint
+  # (`^10.2.2`), so the floor covers both edges. Floor tracks the newest
+  # advisory: GHSA-3924-r96c-gp9w (proto-key bypass of the shared matcher
+  # cache) needs >=11.0.10, superseding GHSA-g3hv-75wg-m249's >=11.0.1 floor.
+  # Same major, same dual CJS/ESM entry points and API as 10.x.
+  minimatch@>=7.0.0 <11.0.10: ">=11.0.10"
   # GHSA-7589-6fvf-x4pw needs effect >=3.22.1 (ReDoS in Schema.TemplateLiteral's
   # compiled regex). The only copy is prisma -> @prisma/config, which pins the
   # EXACT version `effect: 3.20.0`, so no declared range can ever admit the fix
