@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 1150" width="1700" height="1150" role="img" aria-labelledby="c4Title c4Desc" font-family="Helvetica, Arial, sans-serif">
+  <title id="c4Title">Container view of a scaffolded Quark application</title>
+  <desc id="c4Desc">Two systems — deployed processes and managed state — plus an external mail provider, joined by 9 relationships: solid single-headed for synchronous calls, solid double-headed for read/write, and dashed for asynchronous queue flow.</desc>
+  <defs>
+    <marker id="ahEnd" viewBox="0 0 6 4.5" markerWidth="6" markerHeight="4.5" refX="6" refY="2.25" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,2.25 L0,4.5 Z" fill="#555555" stroke="none"/></marker>
+    <marker id="ahStart" viewBox="0 0 6 4.5" markerWidth="6" markerHeight="4.5" refX="0" refY="2.25" orient="auto" markerUnits="strokeWidth"><path d="M6,0 L0,2.25 L6,4.5 Z" fill="#555555" stroke="none"/></marker>
+  </defs>
+  <rect id="bg" x="0" y="0" width="1700" height="1150" fill="#ffffff"/>
+  <!-- Person -->
+  <rect id="person" x="60" y="120" width="250" height="160" rx="6" fill="#ffffff" stroke="#2E9E2E" stroke-width="2"/>
+  <g transform="translate(170,136) scale(1.25)" fill="none" stroke="#2E9E2E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g>
+  <text x="185" y="188" font-size="15" font-weight="bold" fill="#0B4F87" text-anchor="middle">End user</text>
+  <text x="185" y="212" font-size="11" fill="#555555" text-anchor="middle">[Person]</text>
+  <text x="185" y="242" font-size="12" fill="#333333" text-anchor="middle">Uses the product's web app in a</text>
+  <text x="185" y="258" font-size="12" fill="#333333" text-anchor="middle">browser.</text>
+  <!-- System boundary: Quark Application -->
+  <rect id="boundaryApp" x="440" y="100" width="960" height="420" fill="none" stroke="#1073B7" stroke-width="1.5" stroke-dasharray="8,6"/>
+  <text x="460" y="478" font-size="15" font-weight="bold" fill="#0B4F87" text-anchor="start">Quark Application</text>
+  <text x="460" y="498" font-size="11" fill="#555555" text-anchor="start">[Software System]</text>
+  <!-- Container: Web App -->
+  <rect id="webApp" x="480" y="140" width="420" height="300" rx="6" fill="#ffffff" stroke="#1073B7" stroke-width="2"/>
+  <g transform="translate(675,172) scale(1.25)" fill="none" stroke="#1073B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></g>
+  <text x="690" y="224" font-size="15" font-weight="bold" fill="#0B4F87" text-anchor="middle">Web App</text>
+  <text x="690" y="248" font-size="11" fill="#555555" text-anchor="middle">[Container: Next.js 16 App Router]</text>
+  <text x="690" y="278" font-size="12" fill="#333333" text-anchor="middle">Server-rendered UI, Server Actions and Zod-validated</text>
+  <text x="690" y="294" font-size="12" fill="#333333" text-anchor="middle">API routes. The proxy adds rate limiting, CORS and</text>
+  <text x="690" y="310" font-size="12" fill="#333333" text-anchor="middle">security headers; CSRF is a per-route guard.</text>
+  <text x="690" y="326" font-size="12" fill="#333333" text-anchor="middle">Rate limit: 100 req / 15 min (API), 5 (auth).</text>
+  <!-- Container: Worker -->
+  <rect id="worker" x="940" y="140" width="420" height="300" rx="6" fill="#ffffff" stroke="#1073B7" stroke-width="2"/>
+  <g transform="translate(1135,172) scale(1.25)" fill="none" stroke="#1073B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></g>
+  <text x="1150" y="224" font-size="15" font-weight="bold" fill="#0B4F87" text-anchor="middle">Worker</text>
+  <text x="1150" y="248" font-size="11" fill="#555555" text-anchor="middle">[Container: Node.js + BullMQ]</text>
+  <text x="1150" y="278" font-size="12" fill="#333333" text-anchor="middle">Consumes queued jobs through the handler registry</text>
+  <text x="1150" y="294" font-size="12" fill="#333333" text-anchor="middle">(e-mail sending, file cleanup).</text>
+  <text x="1150" y="310" font-size="12" fill="#333333" text-anchor="middle">Handlers: welcome, verify, reset e-mails, file cleanup.</text>
+  <!-- System boundary: Managed state -->
+  <rect id="boundaryState" x="90" y="680" width="1090" height="340" fill="none" stroke="#1073B7" stroke-width="1.5" stroke-dasharray="8,6"/>
+  <text x="110" y="978" font-size="15" font-weight="bold" fill="#0B4F87" text-anchor="start">Managed state</text>
+  <text x="110" y="998" font-size="11" fill="#555555" text-anchor="start">[Software System]</text>
+  <!-- Container: Redis -->
+  <rect id="redis" x="130" y="760" width="310" height="190" rx="6" fill="#ffffff" stroke="#1073B7" stroke-width="2"/>
+  <g transform="translate(270,776) scale(1.25)" fill="none" stroke="#1073B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></g>
+  <text x="285" y="828" font-size="15" font-weight="bold" fill="#0B4F87" text-anchor="middle">Redis</text>
+  <text x="285" y="852" font-size="11" fill="#555555" text-anchor="middle">[Container: Redis 7]</text>
+  <text x="285" y="882" font-size="12" fill="#333333" text-anchor="middle">BullMQ job queues and the shared</text>
+  <text x="285" y="898" font-size="12" fill="#333333" text-anchor="middle">rate-limit budget.</text>
+  <!-- Container: PostgreSQL -->
+  <rect id="postgres" x="480" y="760" width="310" height="190" rx="6" fill="#ffffff" stroke="#1073B7" stroke-width="2"/>
+  <g transform="translate(620,776) scale(1.25)" fill="none" stroke="#1073B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></g>
+  <text x="635" y="828" font-size="15" font-weight="bold" fill="#0B4F87" text-anchor="middle">PostgreSQL</text>
+  <text x="635" y="852" font-size="11" fill="#555555" text-anchor="middle">[Container: PostgreSQL 16 + Prisma 7]</text>
+  <text x="635" y="882" font-size="12" fill="#333333" text-anchor="middle">7 core models (User, Account, Session,</text>
+  <text x="635" y="898" font-size="12" fill="#333333" text-anchor="middle">VerificationToken, Job, File, AuditLog)</text>
+  <text x="635" y="914" font-size="12" fill="#333333" text-anchor="middle">plus your domain models.</text>
+  <!-- Container: S3 Bucket -->
+  <rect id="s3" x="830" y="760" width="310" height="190" rx="6" fill="#ffffff" stroke="#1073B7" stroke-width="2"/>
+  <g transform="translate(970,776) scale(1.25)" fill="none" stroke="#1073B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></g>
+  <text x="985" y="828" font-size="15" font-weight="bold" fill="#0B4F87" text-anchor="middle">S3 Bucket</text>
+  <text x="985" y="852" font-size="11" fill="#555555" text-anchor="middle">[Container: object storage]</text>
+  <text x="985" y="882" font-size="12" fill="#333333" text-anchor="middle">User uploads and generated files; the</text>
+  <text x="985" y="898" font-size="12" fill="#333333" text-anchor="middle">browser may PUT directly via presigned</text>
+  <text x="985" y="914" font-size="12" fill="#333333" text-anchor="middle">URLs.</text>
+  <!-- External: Email Provider -->
+  <rect id="email" x="1240" y="740" width="320" height="200" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <g transform="translate(1385,756) scale(1.25)" fill="none" stroke="#999999" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></g>
+  <text x="1400" y="808" font-size="15" font-weight="bold" fill="#666666" text-anchor="middle">Email Provider</text>
+  <text x="1400" y="832" font-size="11" fill="#555555" text-anchor="middle">[External Software System]</text>
+  <text x="1400" y="862" font-size="12" fill="#333333" text-anchor="middle">Sends transactional e-mails (welcome,</text>
+  <text x="1400" y="878" font-size="12" fill="#333333" text-anchor="middle">verify, reset) — ZeptoMail / SMTP relay,</text>
+  <text x="1400" y="894" font-size="12" fill="#333333" text-anchor="middle">Mailpit in dev.</text>
+  <!-- Relationships (9): sync = solid, queue = dashed, read/write = double-headed -->
+  <g id="relationships" fill="none" stroke="#555555" stroke-width="1.6">
+    <line id="a1" x1="310" y1="200" x2="480" y2="260" marker-end="url(#ahEnd)"/>
+    <line id="a2" x1="690" y1="440" x2="250" y2="760" marker-start="url(#ahStart)" marker-end="url(#ahEnd)"/>
+    <line id="a3" x1="750" y1="440" x2="330" y2="760" stroke-dasharray="6,4" marker-end="url(#ahEnd)"/>
+    <line id="a4" x1="790" y1="440" x2="620" y2="760" marker-start="url(#ahStart)" marker-end="url(#ahEnd)"/>
+    <line id="a5" x1="830" y1="440" x2="1000" y2="760" marker-start="url(#ahStart)" marker-end="url(#ahEnd)"/>
+    <line id="a6" x1="1100" y1="440" x2="400" y2="760" stroke-dasharray="6,4" marker-end="url(#ahEnd)"/>
+    <line id="a7" x1="1140" y1="440" x2="720" y2="760" marker-start="url(#ahStart)" marker-end="url(#ahEnd)"/>
+    <line id="a8" x1="1240" y1="440" x2="1050" y2="760" marker-end="url(#ahEnd)"/>
+    <line id="a9" x1="1330" y1="440" x2="1520" y2="740" marker-end="url(#ahEnd)"/>
+  </g>
+  <!-- Label pills: rotated groups ride their own relationship line at t≈0.5; line1 baseline = cy-4.5, line2 = cy+11.5 -->
+  <g id="pills">
+    <g id="p1" transform="rotate(19.4,395,230)">
+      <rect x="361.5" y="210" width="67" height="40" rx="4" fill="#ffffff" stroke="#e0e4ea" stroke-width="1"/>
+      <text x="395" y="225.5" font-size="12.5" fill="#333333" text-anchor="middle">Views UI</text>
+      <text x="395" y="241.5" font-size="11" fill="#666666" text-anchor="middle">[HTTPS]</text>
+    </g>
+    <g id="p2" transform="rotate(-36,461.2,606.4)">
+      <rect x="372.2" y="586.4" width="178" height="40" rx="4" fill="#ffffff" stroke="#e0e4ea" stroke-width="1"/>
+      <text x="461.2" y="601.9" font-size="12.5" fill="#333333" text-anchor="middle">Checks rate-limit budget</text>
+      <text x="461.2" y="617.9" font-size="11" fill="#666666" text-anchor="middle">[RESP]</text>
+    </g>
+    <g id="p3" transform="rotate(-37.3,531.6,606.4)">
+      <rect x="480.6" y="586.4" width="102" height="40" rx="4" fill="#ffffff" stroke="#e0e4ea" stroke-width="1"/>
+      <text x="531.6" y="601.9" font-size="12.5" fill="#333333" text-anchor="middle">Enqueues jobs</text>
+      <text x="531.6" y="617.9" font-size="11" fill="#666666" text-anchor="middle">[BullMQ]</text>
+    </g>
+    <g id="p4" transform="rotate(-62,705,600)">
+      <rect x="633.5" y="580" width="143" height="40" rx="4" fill="#ffffff" stroke="#e0e4ea" stroke-width="1"/>
+      <text x="705" y="595.5" font-size="12.5" fill="#333333" text-anchor="middle">Reads &amp; writes rows</text>
+      <text x="705" y="611.5" font-size="11" fill="#666666" text-anchor="middle">[SQL via Prisma]</text>
+    </g>
+    <g id="p5" transform="rotate(62,915,600)">
+      <rect x="833" y="580" width="164" height="40" rx="4" fill="#ffffff" stroke="#e0e4ea" stroke-width="1"/>
+      <text x="915" y="595.5" font-size="11.5" fill="#333333" text-anchor="middle">Stores &amp; retrieves files</text>
+      <text x="915" y="611.5" font-size="11" fill="#666666" text-anchor="middle">[S3 API]</text>
+    </g>
+    <g id="p6" transform="rotate(-24.6,799,577.6)">
+      <rect x="747.5" y="557.6" width="103" height="40" rx="4" fill="#ffffff" stroke="#e0e4ea" stroke-width="1"/>
+      <text x="799" y="573.1" font-size="12.5" fill="#333333" text-anchor="middle">Consumes jobs</text>
+      <text x="799" y="589.1" font-size="11" fill="#666666" text-anchor="middle">[BullMQ / RESP]</text>
+    </g>
+    <g id="p7" transform="rotate(-37.3,987.12,556.48)">
+      <rect x="936.62" y="536.48" width="101" height="40" rx="4" fill="#ffffff" stroke="#e0e4ea" stroke-width="1"/>
+      <text x="987.12" y="551.98" font-size="11.5" fill="#333333" text-anchor="middle">Reads job data</text>
+      <text x="987.12" y="567.98" font-size="10" fill="#666666" text-anchor="middle">[SQL via Prisma]</text>
+    </g>
+    <g id="p8" transform="rotate(-59.3,1145,600)">
+      <rect x="1063" y="580" width="164" height="40" rx="4" fill="#ffffff" stroke="#e0e4ea" stroke-width="1"/>
+      <text x="1145" y="595.5" font-size="11.5" fill="#333333" text-anchor="middle">Cleans up orphaned files</text>
+      <text x="1145" y="611.5" font-size="11" fill="#666666" text-anchor="middle">[S3 API]</text>
+    </g>
+    <g id="p9" transform="rotate(57.7,1428.8,596)">
+      <rect x="1377.8" y="576" width="102" height="40" rx="4" fill="#ffffff" stroke="#e0e4ea" stroke-width="1"/>
+      <text x="1428.8" y="591.5" font-size="12.5" fill="#333333" text-anchor="middle">Sends e-mails</text>
+      <text x="1428.8" y="607.5" font-size="11" fill="#666666" text-anchor="middle">[SMTP / API]</text>
+    </g>
+  </g>
+  <!-- Caption -->
+  <text x="60" y="1055" font-size="16" font-weight="bold" fill="#0B4F87" text-anchor="start">Container View: Quark Application</text>
+  <text x="60" y="1077" font-size="11" fill="#555555" text-anchor="start">The container diagram for a scaffolded Quark project — deployed processes, managed state, and external mail.</text>
+  <!-- Legend -->
+  <rect id="legendPanel" x="1415" y="100" width="270" height="237" rx="6" fill="#ffffff" stroke="#e0e4ea" stroke-width="1"/>
+  <text x="1435" y="138" font-size="14" font-weight="bold" fill="#0B4F87" text-anchor="start">Legend</text>
+  <rect x="1435" y="154" width="24" height="14" rx="2" fill="none" stroke="#2E9E2E" stroke-width="1.5"/>
+  <text x="1471" y="165" font-size="12" fill="#333333" text-anchor="start">Person</text>
+  <rect x="1435" y="178" width="24" height="14" rx="2" fill="none" stroke="#1073B7" stroke-width="1.5"/>
+  <text x="1471" y="189" font-size="12" fill="#333333" text-anchor="start">Container</text>
+  <rect x="1435" y="202" width="24" height="14" rx="2" fill="none" stroke="#999999" stroke-width="1.5"/>
+  <text x="1471" y="213" font-size="12" fill="#333333" text-anchor="start">External software system</text>
+  <rect x="1435" y="226" width="24" height="14" rx="2" fill="none" stroke="#1073B7" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="1471" y="237" font-size="12" fill="#333333" text-anchor="start">System boundary</text>
+  <line x1="1435" y1="257" x2="1459" y2="257" stroke="#555555" stroke-width="1.6" marker-end="url(#ahEnd)"/>
+  <text x="1471" y="261" font-size="12" fill="#333333" text-anchor="start">Synchronous call</text>
+  <line x1="1435" y1="281" x2="1459" y2="281" stroke="#555555" stroke-width="1.6" marker-start="url(#ahStart)" marker-end="url(#ahEnd)"/>
+  <text x="1471" y="285" font-size="12" fill="#333333" text-anchor="start">Read / write (both directions)</text>
+  <line x1="1435" y1="305" x2="1459" y2="305" stroke="#555555" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#ahEnd)"/>
+  <text x="1471" y="309" font-size="12" fill="#333333" text-anchor="start">Asynchronous job flow (queue)</text>
+</svg>

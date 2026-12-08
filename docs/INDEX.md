@@ -32,6 +32,7 @@ Entry point: [../README.md](../README.md)
 | [dependency-audit.md](./dependency-audit.md) | Dependency vulnerability triage, accepted risks, and overrides |
 | [MAINTAINABILITY.md](./MAINTAINABILITY.md) | Code style, testing, and dependency management |
 | [TESTING_INFRASTRUCTURE.md](./TESTING_INFRASTRUCTURE.md) | Testing organization, CI/CD, utilities, and patterns |
+| [ECOSYSTEM.md](./ECOSYSTEM.md) | Design review, competitive landscape, and Quark's place in the ecosystem |
 | [copilot-instructions.md](../copilot-instructions.md) | Monorepo Copilot contributor context |
 | [AGENTS.md](../AGENTS.md) | Monorepo agent contributor context |
 | [.cursor/rules/quark.mdc](../.cursor/rules/quark.mdc) | Monorepo Cursor contributor rules |
